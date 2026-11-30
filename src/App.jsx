@@ -29,6 +29,18 @@ const App = () => {
     setTasks(updatedTasks);
   };
 
+  const deleteTask = (taskId) => {
+  const updatedTasks = [];
+
+  for (const task of tasks) {
+    if (task.id !== taskId) {
+      updatedTasks.push(task);
+    }
+  }
+
+  setTasks(updatedTasks);
+};
+
   return (
     <div className="App">
       <header className="App-header">
@@ -36,7 +48,10 @@ const App = () => {
       </header>
       <main>
         <div>
-          <TaskList tasks={tasks} toggleTaskDone={toggleTaskDone}></TaskList>
+          <TaskList tasks={tasks} 
+          toggleTaskDone={toggleTaskDone}
+          deleteTask={deleteTask}
+          ></TaskList>
         </div>
       </main>
     </div>
