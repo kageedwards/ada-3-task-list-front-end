@@ -1,6 +1,7 @@
+import axios from 'axios';
 import TaskList from './components/TaskList.jsx';
 import './App.css';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 const TASKS = [
   {
@@ -16,7 +17,26 @@ const TASKS = [
 ];
 
 const App = () => {
-  const [tasks, setTasks] = useState(TASKS);
+  const [tasks, setTasks] = useState([]);
+
+  const deserializeTaskJSON = (taskData) => {
+    return taskData.map((task) => ({
+      id: task.id,
+      title: task.title,
+      isComplete: task.is_complete,
+    }));
+  };
+
+  const fetchTasks = () => {
+    axios.get(`{$apiEndpoint}/tasks`)
+      .then((response) => {
+        setTasks(deserializeTaskJSON(response.data));
+      });
+  };
+
+  useEffect(() => {
+    fetchTasks();
+  }, []);
 
   const toggleTaskDone = (taskId) => {
     setTasks((prevTasks) => 
@@ -28,6 +48,21 @@ const App = () => {
         }
       })
     );
+
+    const updatedTask = tasks.find((task) => task.id === taskId);
+
+    if (updatedTask.isComplete) {
+      const updateRequestRoute = `{$apiEndpoint}/tasks/${taskId}/mark_complete`;
+    } else {
+      const updateRequestRoute = `{$apiEndpoint}/tasks/${taskId}/mark_incomplete`;
+    }
+
+    const updateRequest = axios.patch(updateRequestRoute)
+      .then(() => {
+        console.log(`Task ${taskId} updated successfully`);
+      }).catch((error) => {
+        console.error(`Error updating task ${taskId}:`, error);
+      });
   };
 
   const deleteTask = (taskId) => {
