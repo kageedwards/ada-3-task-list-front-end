@@ -82,21 +82,13 @@ const App = () => {
         
 
   const deleteTask = (taskId) => {
-    const updatedTasks = tasks.filter((task) => task.id !== taskId);
-    setTasks(updatedTasks);
+    return unregisterTaskApi(taskId)
+    .then(() => {
+      setTasks(taskData => {
+        return taskData.filter(task => task.id !== taskId);
+      });
+    })
   };
-
-
-
-//   const unregisterCat = (id) => {
-//     return unregisterCatAPI(id)
-//       .then(() => {
-//         setCatData(catData => {
-//           return catData.filter(cat => cat.id !== id);
-//         });
-//       });
-//   };
-
 
   useEffect(() => {
     getAllTasks();
