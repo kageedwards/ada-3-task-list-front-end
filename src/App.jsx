@@ -3,19 +3,6 @@ import TaskList from './components/TaskList.jsx';
 import './App.css';
 import { useState, useEffect } from 'react';
 
-const TASKS = [
-  {
-    id: 1,
-    title: "Mow the lawn",
-    isComplete: false,
-  },
-  {
-    id: 2,
-    title: "Cook Pasta",
-    isComplete: true,
-  },
-];
-
 const App = () => {
   const [tasks, setTasks] = useState([]);
 
@@ -38,6 +25,25 @@ const App = () => {
     fetchTasks();
   }, []);
 
+  const commitTaskChanges = (taskId, updatedTask) => {
+    if (updatedTask.delete === true) {
+      axios.delete(`{$apiEndpoint}/tasks/${taskId}`)
+        .then(() => {
+          console.log(`Task ${taskId} deleted successfully`);
+        });
+    } else if (Object.hasOwn(updatedTask, 'isComplete')) {
+      const updatedTask = tasks.find((task) => task.id === taskId);
+
+      let updateRoute = `{$apiEndpoint}/tasks/${taskId}/`;
+      updateRoute += (updatedTask.isComplete ? 'mark_complete' : 'mark_incomplete');
+
+      axios.patch(updateRoute)
+        .then(() => {
+          console.log(`Task ${taskId} updated successfully`);
+        });
+    }
+  };
+
   const toggleTaskDone = (taskId) => {
     setTasks((prevTasks) => 
       prevTasks.map((task) => {
@@ -50,25 +56,15 @@ const App = () => {
     );
 
     const updatedTask = tasks.find((task) => task.id === taskId);
-
-    if (updatedTask.isComplete) {
-      const updateRequestRoute = `{$apiEndpoint}/tasks/${taskId}/mark_complete`;
-    } else {
-      const updateRequestRoute = `{$apiEndpoint}/tasks/${taskId}/mark_incomplete`;
-    }
-
-    const updateRequest = axios.patch(updateRequestRoute)
-      .then(() => {
-        console.log(`Task ${taskId} updated successfully`);
-      }).catch((error) => {
-        console.error(`Error updating task ${taskId}:`, error);
-      });
+    commitTaskChanges(taskId, { isComplete: updatedTask.isComplete });
   };
 
   const deleteTask = (taskId) => {
     setTasks((prevTasks) => 
       prevTasks.filter((task) => task.id !== taskId)
     );
+
+    commitTaskChanges(taskId, false);
   };
 
   return (
