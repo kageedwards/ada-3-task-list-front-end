@@ -6,35 +6,22 @@ import { useState, useEffect } from 'react';
 const App = () => {
   const [tasks, setTasks] = useState([]);
 
-  useEffect(() => {
-    const deserializeTaskJSON = (taskData) => {
-      return taskData.map((task) => ({
-        id: task.id,
-        title: task.title,
-        isComplete: task.is_complete,
-      }));
-    };
-
-    const fetchTasks = () => {
-      axios.get(`{$apiEndpoint}/tasks`)
-        .then((response) => {
-          setTasks(deserializeTaskJSON(response.data));
-        });
-    };
-
-    fetchTasks();
-  }, []);
+  const getAPIEndpoint = () => {
+    if (process.env.NODE_ENV === 'production') {
+      return process.env.TASK_LIST_API_ENDPOINT;
+    } else {
+      return 'http://localhost:5000';
+    }
+  };
 
   const commitTaskChanges = (taskId, updatedTask) => {
     if (updatedTask.delete === true) {
-      axios.delete(`{$apiEndpoint}/tasks/${taskId}`)
+      axios.delete(`${getAPIEndpoint()}/tasks/${taskId}`)
         .then(() => {
           console.log(`Task ${taskId} deleted successfully`);
         });
     } else if (Object.hasOwn(updatedTask, 'isComplete')) {
-      const updatedTask = tasks.find((task) => task.id === taskId);
-
-      let updateRoute = `{$apiEndpoint}/tasks/${taskId}/`;
+      let updateRoute = `${getAPIEndpoint()}/tasks/${taskId}/`;
       updateRoute += (updatedTask.isComplete ? 'mark_complete' : 'mark_incomplete');
 
       axios.patch(updateRoute)
@@ -45,18 +32,14 @@ const App = () => {
   };
 
   const toggleTaskDone = (taskId) => {
-    setTasks((prevTasks) => {
-      prevTasks.map((task) => {
-        if (task.id === taskId) {
-          return { ...task, isComplete: !task.isComplete };
-        } else {
-          return task;
-        }
-      });
-    });
+    const task = tasks.find((task) => task.id === taskId);
+    const updatedTask = { ...task, isComplete: !task.isComplete };
 
-    const updatedTask = tasks.find((task) => task.id === taskId);
-    commitTaskChanges(taskId, { isComplete: updatedTask.isComplete });
+    setTasks((prevTasks) =>
+      prevTasks.map((task) => (task.id === taskId ? updatedTask : task))
+    );
+
+    commitTaskChanges(taskId, updatedTask);
   };
 
   const deleteTask = (taskId) => {
@@ -64,6 +47,25 @@ const App = () => {
 
     commitTaskChanges(taskId, false);
   };
+
+  useEffect(() => {
+    const deserializeTaskJSON = (taskData) => {
+      return taskData.map((task) => ({
+        id: task.id,
+        title: task.title,
+        isComplete: task.is_complete,
+      }));
+    };
+
+    const fetchTasks = () => {
+      axios.get(`${getAPIEndpoint()}/tasks`)
+        .then((response) => {
+          setTasks(deserializeTaskJSON(response.data));
+        });
+    };
+
+    fetchTasks();
+  }, []);
 
   return (
     <div className="App">
