@@ -29,7 +29,7 @@ const Task = ({ id, title, isComplete, toggleTaskDone, deleteTask }) => {
 Task.propTypes = {
   id: PropTypes.number.isRequired,
   title: PropTypes.string.isRequired,
-  isComplete: PropTypes.bool.isRequired,
+  isComplete: PropTypes.bool,
   toggleTaskDone: PropTypes.func.isRequired,
   deleteTask: PropTypes.func.isRequired,
 };

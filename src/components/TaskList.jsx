@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
-import Task from ''./Task.jsx';
-import ''./TaskList.css';
+import Task from './Task.jsx';
+import './TaskList.css';
 
 const TaskList = ({ tasks, toggleTaskDone, deleteTask }) => {
   const getTaskListJSX = (tasks) => {
@@ -25,7 +25,7 @@ TaskList.propTypes = {
     PropTypes.shape({
       id: PropTypes.number.isRequired,
       title: PropTypes.string.isRequired,
-      isComplete: PropTypes.bool.isRequired,
+      isComplete: PropTypes.bool,
     }),
   ).isRequired,
   toggleTaskDone: PropTypes.func.isRequired,
