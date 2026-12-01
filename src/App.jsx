@@ -6,22 +6,22 @@ import { useState, useEffect } from 'react';
 const App = () => {
   const [tasks, setTasks] = useState([]);
 
-  const deserializeTaskJSON = (taskData) => {
-    return taskData.map((task) => ({
-      id: task.id,
-      title: task.title,
-      isComplete: task.is_complete,
-    }));
-  };
-
-  const fetchTasks = () => {
-    axios.get(`{$apiEndpoint}/tasks`)
-      .then((response) => {
-        setTasks(deserializeTaskJSON(response.data));
-      });
-  };
-
   useEffect(() => {
+    const deserializeTaskJSON = (taskData) => {
+      return taskData.map((task) => ({
+        id: task.id,
+        title: task.title,
+        isComplete: task.is_complete,
+      }));
+    };
+
+    const fetchTasks = () => {
+      axios.get(`{$apiEndpoint}/tasks`)
+        .then((response) => {
+          setTasks(deserializeTaskJSON(response.data));
+        });
+    };
+
     fetchTasks();
   }, []);
 
@@ -45,24 +45,22 @@ const App = () => {
   };
 
   const toggleTaskDone = (taskId) => {
-    setTasks((prevTasks) => 
+    setTasks((prevTasks) => {
       prevTasks.map((task) => {
         if (task.id === taskId) {
           return { ...task, isComplete: !task.isComplete };
         } else {
           return task;
         }
-      })
-    );
+      });
+    });
 
     const updatedTask = tasks.find((task) => task.id === taskId);
     commitTaskChanges(taskId, { isComplete: updatedTask.isComplete });
   };
 
   const deleteTask = (taskId) => {
-    setTasks((prevTasks) => 
-      prevTasks.filter((task) => task.id !== taskId)
-    );
+    setTasks((prevTasks) => prevTasks.filter((task) => task.id !== taskId));
 
     commitTaskChanges(taskId, false);
   };

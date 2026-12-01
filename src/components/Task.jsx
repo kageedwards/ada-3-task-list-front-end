@@ -4,8 +4,8 @@ import './Task.css';
 const Task = ({ id, title, isComplete, toggleTaskDone, deleteTask }) => {
   // const [complete, setComplete] = useState(isComplete);
   const buttonClass = isComplete
-    ? "tasks__item__toggle--completed"
-    : "tasks__item__toggle";
+    ? 'tasks__item__toggle--completed'
+    : 'tasks__item__toggle';
 
   const taskCompleted = () => {
     toggleTaskDone(id);
