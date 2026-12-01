@@ -27,12 +27,12 @@ const getAllTasksAPI = () => {
 const convertFromAPI = taskApi => {
   const newTask = {
     ...taskApi,
-    isComplete : taskApi.completed_at ? taskApi.completed_at : false,
+    isComplete : taskApi.is_complete ? taskApi.is_complete : false,
     goalId : taskApi.goal_id ? taskApi.goal_id : null,
     goal : taskApi.goal ? taskApi.goal : 'Not yet created'
   };
 
-  delete newTask.completed_at;
+  delete newTask.is_complete;
   delete newTask.goal_id;
   return newTask;
 }
