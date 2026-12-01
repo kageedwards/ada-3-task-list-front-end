@@ -2,6 +2,7 @@ import TaskList from './components/TaskList.jsx';
 import './App.css';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import NewTaskForm from './components/NewTaskForm.jsx';
 
 // const TASKS = [
 //   {
@@ -16,7 +17,7 @@ import axios from 'axios';
 //   },
 // ];
 
-const deployedURL = "https://task-list-api-4jvy.onrender.com"
+const deployedURL = 'https://task-list-api-4jvy.onrender.com'
 
 const getAllTasksAPI = () => {
   return axios.get(`${deployedURL}/tasks`)
@@ -33,7 +34,6 @@ const convertFromAPI = taskApi => {
 
   delete newTask.completed_at;
   delete newTask.goal_id;
-  delete newTask.goal;
   return newTask;
 }
 
@@ -48,6 +48,14 @@ const taskIsNotCompleteApi = taskId => {
 const unregisterTaskApi = taskId => {
   return axios.delete(`${deployedURL}/tasks/${taskId}`);
 };
+
+const createTaskApi = (data) => {
+  return axios.post(`${deployedURL}/tasks`, data)
+  .then((result) => {
+    return convertFromAPI(result.data);
+  });
+};
+
 
 const App = () => {
   const [tasks, setTasks] = useState([]);
@@ -90,6 +98,14 @@ const App = () => {
     })
   };
 
+    const handleNewTask = (data) => {
+    createTaskApi(data)
+      .then(newTask => {
+        setTasks(taskData => [...taskData, newTask]);
+      });
+  };
+
+
   useEffect(() => {
     getAllTasks();
   }, []);
@@ -101,6 +117,7 @@ const App = () => {
       </header>
       <main>
         <div>
+          <NewTaskForm onNewTask={handleNewTask}/>
           <TaskList
             tasks={tasks}
             toggleTaskDone={toggleTaskDone}
