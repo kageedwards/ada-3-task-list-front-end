@@ -1,5 +1,6 @@
 import axios from 'axios';
 import TaskList from './components/TaskList.jsx';
+import NewTaskForm from './components/NewTaskForm.jsx';
 import './App.css';
 import { useState, useEffect } from 'react';
 
@@ -12,6 +13,14 @@ const App = () => {
     } else {
       return 'http://localhost:5000';
     }
+  };
+
+  const deserializeTaskJSON = (taskData) => {
+    return taskData.map((task) => ({
+      id: task.id,
+      title: task.title,
+      isComplete: task.is_complete,
+    }));
   };
 
   const commitTaskChanges = (taskId, updatedTask) => {
@@ -45,18 +54,23 @@ const App = () => {
   const deleteTask = (taskId) => {
     setTasks((prevTasks) => prevTasks.filter((task) => task.id !== taskId));
 
-    commitTaskChanges(taskId, false);
+    commitTaskChanges(taskId, { delete: true });
+  };
+
+  const addTask = (title) => {
+    axios.post(`${getAPIEndpoint()}/tasks`, {
+      title: title,
+      description: '',
+    })
+      .then(() => {
+        return axios.get(`${getAPIEndpoint()}/tasks`);
+      })
+      .then((response) => {
+        setTasks(deserializeTaskJSON(response.data));
+      });
   };
 
   useEffect(() => {
-    const deserializeTaskJSON = (taskData) => {
-      return taskData.map((task) => ({
-        id: task.id,
-        title: task.title,
-        isComplete: task.is_complete,
-      }));
-    };
-
     const fetchTasks = () => {
       axios.get(`${getAPIEndpoint()}/tasks`)
         .then((response) => {
@@ -74,7 +88,12 @@ const App = () => {
       </header>
       <main>
         <div>
-          <TaskList tasks={tasks} toggleTaskDone={toggleTaskDone} deleteTask={deleteTask}></TaskList>
+          <NewTaskForm addTask={addTask} />
+          <TaskList
+            tasks={tasks}
+            toggleTaskDone={toggleTaskDone}
+            deleteTask={deleteTask}
+          />
         </div>
       </main>
     </div>
